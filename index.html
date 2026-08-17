@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOTLINE — Real Estate, Surveyed Right</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10151F;
+    --paper:#F4F6F5;
+    --blue:#2246FF;
+    --orange:#FF4D1E;
+    --line:#C7CCC5;
+    --line-soft:#DEE1DA;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Work Sans',sans-serif;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .display{font-family:'Big Shoulders Display',sans-serif;}
+
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ---------- Blueprint grid backdrop ---------- */
+  .blueprint-grid{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:0.5;
+  }
+
+  .wrap{position:relative;z-index:1;}
+
+  /* ---------- Nav ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:28px 6vw;
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'Big Shoulders Display',sans-serif;
+    font-weight:800;
+    font-size:26px;
+    letter-spacing:0.02em;
+  }
+  .logo .mark{
+    width:22px;height:22px;
+    border:2px solid var(--ink);
+    position:relative;
+    flex-shrink:0;
+  }
+  .logo .mark::after{
+    content:"";
+    position:absolute;
+    left:50%; top:-6px;
+    width:1px; height:6px;
+    background:var(--ink);
+  }
+  .logo .mark::before{
+    content:"";
+    position:absolute;
+    top:50%; left:-6px;
+    height:1px; width:6px;
+    background:var(--ink);
+  }
+  nav.links{
+    gap:36px;
+    font-size:14px;
+    letter-spacing:0.03em;
+  }
+  nav.links a{
+    position:relative;
+    padding-bottom:4px;
+    opacity:0.75;
+    transition:opacity 0.2s;
+  }
+  nav.links a:hover{opacity:1;}
+  nav.links a::after{
+    content:"";
+    position:absolute;
+    left:0; bottom:0;
+    width:0; height:1px;
+    background:var(--blue);
+    transition:width 0.25s ease;
+  }
+  nav.links a:hover::after{width:100%;}
+  .nav-cta{
+    display:none;
+  }
+  @media(min-width:720px){
+    .nav-cta{
+      display:inline-block;
+      font-size:13px;
+      font-weight:500;
+      letter-spacing:0.03em;
+      padding:10px 18px;
+      border:1px solid var(--ink);
+    }
+    .nav-cta:hover{background:var(--ink); color:var(--paper);}
+  }
+  .links{display:none;}
+  @media(min-width:860px){.links{display:flex;}}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:8vw 6vw 6vw;
+    position:relative;
+  }
+  .coord-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:var(--blue);
+    border:1px solid var(--blue);
+    padding:6px 12px;
+    opacity:0;
+    animation:fadeUp 0.6s ease 0.1s forwards;
+  }
+  .coord-tag::before{
+    content:"";
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--orange);
+  }
+  h1.hero-line{
+    font-family:'Big Shoulders Display',sans-serif;
+    font-weight:900;
+    text-transform:uppercase;
+    line-height:0.86;
+    letter-spacing:-0.01em;
+    font-size:clamp(48px, 10vw, 132px);
+    margin-top:18px;
+    opacity:0;
+    animation:fadeUp 0.7s ease forwards;
+  }
+  h1.hero-line span{display:block;}
+  h1.hero-line .accent{color:var(--blue);}
+  h1.hero-line:nth-of-type(1){animation-delay:0.2s;}
+
+  .hero-sub{
+    margin-top:26px;
+    max-width:480px;
+    font-size:17px;
+    line-height:1.55;
+    color:#3A4048;
+    opacity:0;
+    animation:fadeUp 0.6s ease 0.5s forwards;
+  }
+  .hero-actions{
+    margin-top:34px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:22px;
+    opacity:0;
+    animation:fadeUp 0.6s ease 0.6s forwards;
+  }
+  .btn-primary{
+    background:var(--ink);
+    color:var(--paper);
+    padding:16px 30px;
+    font-size:14px;
+    font-weight:500;
+    letter-spacing:0.03em;
+    border:1px solid var(--ink);
+    transition:transform 0.2s ease, background 0.2s ease;
+  }
+  .btn-primary:hover{background:var(--blue); border-color:var(--blue); transform:translate(-2px,-2px);}
+  .btn-ghost{
+    font-size:13px;
+    letter-spacing:0.03em;
+    color:var(--ink);
+    border-bottom:1px solid var(--ink);
+    padding-bottom:2px;
+  }
+
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(16px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .hero-meta{
+    margin-top:64px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .hero-meta div{
+    padding:18px 4px 18px 0;
+    border-right:1px solid var(--line);
+  }
+  .hero-meta div:last-child{border-right:none;}
+  .hero-meta .num{
+    font-family:'Big Shoulders Display',sans-serif;
+    font-weight:800;
+    font-size:clamp(24px,4vw,36px);
+    color:var(--ink);
+  }
+  .hero-meta .lbl{
+    margin-top:4px;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:#6B7178;
+  }
+
+  /* ---------- Section shell ---------- */
+  section{
+    padding:5vw 6vw;
+    border-bottom:1px solid var(--line);
+  }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:16px;
+    margin-bottom:40px;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--blue);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:24px; height:1px;
+    background:var(--blue);
+  }
+  .section-title{
+    font-family:'Big Shoulders Display',sans-serif;
+    font-weight:800;
+    text-transform:uppercase;
+    font-size:clamp(30px,5vw,52px);
+    margin-top:10px;
+    line-height:0.95;
+  }
+  .section-note{
+    max-width:280px;
+    font-size:14px;
+    color:#565C63;
+    line-height:1.5;
+  }
+
+  /* ---------- Listings ---------- */
+  .listings-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  @media(min-width:760px){
+    .listings-grid{grid-template-columns:repeat(3,1fr);}
+  }
+  .listing-card{
+    background:var(--paper);
+    padding:28px 26px 30px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    transition:background 0.25s ease;
+  }
+  .listing-card:hover{background:#EAECE6;}
+  .lot-tag{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:12px;
+    letter-spacing:0.06em;
+  }
+  .lot-tag .lot{color:var(--orange); font-weight:600;}
+  .lot-tag .status{color:#6B7178;}
+  .plot-icon{
+    width:100%;
+    aspect-ratio:4/3;
+    border:1px dashed var(--line);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:space-between;
+    padding:14px;
+    overflow:hidden;
+    background-size:cover;
+    background-position:center;
+  }
+  .plot-icon::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(244,246,245,0.06) 8px, rgba(244,246,245,0.06) 9px),
+      linear-gradient(180deg, rgba(16,21,31,0.15) 0%, rgba(16,21,31,0.55) 100%);
+    mix-blend-mode:multiply;
+  }
+  .plot-icon::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:var(--blue);
+    mix-blend-mode:color;
+    opacity:0.38;
+  }
+  .plot-icon > *{
+    position:relative;
+    z-index:1;
+  }
+  .plot-icon .crosshair{
+    position:absolute; top:8px; left:8px;
+    width:10px; height:10px;
+  }
+  .plot-icon .crosshair::before,.plot-icon .crosshair::after{
+    content:"";
+    position:absolute;
+    background:var(--paper);
+    opacity:0.8;
+  }
+  .plot-icon .crosshair::before{width:10px;height:1px;top:4.5px;}
+  .plot-icon .crosshair::after{width:1px;height:10px;left:4.5px;}
+  .plot-dims{
+    align-self:flex-end;
+    font-size:44px;
+    font-weight:800;
+    color:var(--paper);
+  }
+  .plot-coord{
+    font-size:11px;
+    letter-spacing:0.06em;
+    color:var(--paper);
+    opacity:0.85;
+  }
+
+  .listing-name{
+    font-family:'Big Shoulders Display',sans-serif;
+    font-weight:700;
+    font-size:22px;
+    text-transform:uppercase;
+  }
+  .listing-addr{
+    font-size:13px;
+    color:#6B7178;
+    margin-top:-10px;
+  }
+  .listing-stats{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    padding-top:14px;
+    border-top:1px solid var(--line-soft);
+    color:#3A4048;
+  }
+  .listing-price{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:500;
+    font-size:16px;
+  }
+
+  /* ---------- Sold scroller (auto-scrolling marquee) ---------- */
+  .sold-scroll{
+    overflow:hidden;
+    padding-bottom:14px;
+    -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+    mask-image:linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+  }
+  .sold-track{
+    display:flex;
+    gap:16px;
+    width:max-content;
+    animation:sold-marquee 32s linear infinite;
+  }
+  .sold-scroll:hover .sold-track,
+  .sold-scroll:focus-within .sold-track{
+    animation-play-state:paused;
+  }
+  @keyframes sold-marquee{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .sold-track{animation:none;}
+    .sold-scroll{overflow-x:auto;}
+  }
+  .sold-item{
+    flex:0 0 240px;
+    aspect-ratio:3/4;
+    position:relative;
+    border:1px dashed var(--line);
+    background-size:cover;
+    background-position:center;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:12px;
+  }
+  .sold-item::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(244,246,245,0.06) 8px, rgba(244,246,245,0.06) 9px),
+      linear-gradient(180deg, rgba(16,21,31,0.05) 0%, rgba(16,21,31,0.65) 100%);
+    mix-blend-mode:multiply;
+  }
+  .sold-item::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:var(--ink);
+    mix-blend-mode:color;
+    opacity:0.5;
+  }
+  .sold-item > *{position:relative; z-index:1;}
+  .sold-stamp{
+    align-self:flex-start;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:var(--paper);
+    border:1px solid var(--orange);
+    background:rgba(255,77,30,0.85);
+    padding:5px 10px;
+    transform:rotate(-3deg);
+  }
+  .sold-info .addr{
+    font-family:'Big Shoulders Display',sans-serif;
+    font-weight:700;
+    font-size:20px;
+    text-transform:uppercase;
+    color:var(--paper);
+    line-height:1.05;
+  }
+  .sold-info .price{
+    margin-top:4px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--paper);
+    opacity:0.85;
+  }
+
+
+  .process-list{
+    display:flex;
+    flex-direction:column;
+  }
+  .process-item{
+    display:grid;
+    grid-template-columns:70px 1fr;
+    gap:24px;
+    padding:26px 0;
+    border-top:1px solid var(--line);
+    align-items:baseline;
+  }
+  .process-item:last-child{border-bottom:1px solid var(--line);}
+  .process-item .step{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--blue);
+  }
+  .process-item h3{
+    font-family:'Big Shoulders Display',sans-serif;
+    font-weight:700;
+    text-transform:uppercase;
+    font-size:clamp(20px,3vw,28px);
+  }
+  .process-item p{
+    margin-top:8px;
+    font-size:14px;
+    color:#565C63;
+    max-width:520px;
+    line-height:1.6;
+  }
+
+  /* ---------- CTA ---------- */
+  .cta-section{
+    background:var(--ink);
+    color:var(--paper);
+    border-bottom:none;
+    text-align:left;
+  }
+  .cta-section .eyebrow{color:var(--orange);}
+  .cta-section .eyebrow::before{background:var(--orange);}
+  .cta-title{
+    font-family:'Big Shoulders Display',sans-serif;
+    font-weight:800;
+    text-transform:uppercase;
+    font-size:clamp(34px,7vw,84px);
+    line-height:0.92;
+    margin-top:14px;
+    max-width:820px;
+  }
+  .cta-title .accent{color:var(--blue);}
+  .cta-row{
+    margin-top:34px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:24px;
+  }
+  .btn-light{
+    background:var(--paper);
+    color:var(--ink);
+    padding:16px 30px;
+    font-size:14px;
+    font-weight:500;
+    letter-spacing:0.03em;
+    border:1px solid var(--paper);
+    transition:transform 0.2s ease;
+  }
+  .btn-light:hover{transform:translate(-2px,-2px); background:var(--blue); color:var(--paper); border-color:var(--blue);}
+
+  /* ---------- Footer ---------- */
+  footer{
+    padding:22px 6vw 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    font-size:12px;
+    color:#6B7178;
+    background:var(--ink);
+  }
+  footer a:hover{color:var(--paper);}
+</style>
+</head>
+<body>
+
+<div class="blueprint-grid"></div>
+
+<div class="wrap">
+
+  <header>
+    <div class="logo"><span class="mark"></span>LOTLINE</div>
+    <nav class="links">
+      <a href="#listings">Listings</a>
+      <a href="#process">Process</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a href="#contact" class="nav-cta">Book a walkthrough</a>
+  </header>
+
+  <section class="hero" style="border-bottom:1px solid var(--line);">
+    <span class="coord-tag mono">41.8781° N, 87.6298° W — CHICAGO METRO</span>
+    <h1 class="hero-line">
+      <span>WHERE YOUR</span>
+      <span class="accent">LOT LINE</span>
+      <span>BEGINS.</span>
+    </h1>
+    <p class="hero-sub">
+      Lotline finds and negotiates city homes with the same precision as a survey crew — clean paperwork, real comps, no wasted showings. Built for buyers and sellers who want facts, not a sales pitch.
+    </p>
+    <div class="hero-actions">
+      <a href="#listings" class="btn-primary">View current listings</a>
+      <a href="#contact" class="btn-ghost">Talk to an agent →</a>
+    </div>
+
+    <div class="hero-meta">
+      <div><div class="num display">128</div><div class="lbl">Homes closed, 2025</div></div>
+      <div><div class="num display">11 DAY</div><div class="lbl">Avg. time to offer</div></div>
+      <div><div class="num display">4.9/5</div><div class="lbl">Client rating</div></div>
+    </div>
+  </section>
+
+  <section id="listings">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow mono">CURRENTLY SURVEYED</div>
+        <div class="section-title">Active Listings</div>
+      </div>
+      <p class="section-note">Three plots, pulled straight from this week's sheet. Every listing below is verified and priced against live comps.</p>
+    </div>
+
+    <div class="listings-grid">
+
+      <div class="listing-card">
+        <div class="lot-tag mono"><span class="lot">LOT 04</span><span class="status">ACTIVE</span></div>
+        <div class="plot-icon" style="background-image:url('https://images.unsplash.com/photo-1625283518755-6047df2fb180?auto=format&amp;fit=crop&amp;w=800&amp;q=80');">
+          <span class="crosshair"></span>
+          <span class="plot-coord mono">BLOCK 04 / PARCEL A</span>
+          <span class="plot-dims display">04</span>
+        </div>
+        <div class="listing-name display">The Kinzie</div>
+        <div class="listing-addr">River West · 3 bed, 2 bath</div>
+        <div class="listing-stats">
+          <span class="listing-price">$612,000</span>
+          <span>1,840 sqft</span>
+        </div>
+      </div>
+
+      <div class="listing-card">
+        <div class="lot-tag mono"><span class="lot">LOT 11</span><span class="status">ACTIVE</span></div>
+        <div class="plot-icon" style="background-image:url('https://images.unsplash.com/photo-1576375801517-45814f908aa4?auto=format&amp;fit=crop&amp;w=800&amp;q=80');">
+          <span class="crosshair"></span>
+          <span class="plot-coord mono">BLOCK 11 / PARCEL C</span>
+          <span class="plot-dims display">11</span>
+        </div>
+        <div class="listing-name display">Halsted Row</div>
+        <div class="listing-addr">Lincoln Park · 4 bed, 3 bath</div>
+        <div class="listing-stats">
+          <span class="listing-price">$894,500</span>
+          <span>2,610 sqft</span>
+        </div>
+      </div>
+
+      <div class="listing-card">
+        <div class="lot-tag mono"><span class="lot">LOT 22</span><span class="status">PENDING</span></div>
+        <div class="plot-icon" style="background-image:url('https://images.unsplash.com/photo-1598232973707-41b8faa2592c?auto=format&amp;fit=crop&amp;w=800&amp;q=80');">
+          <span class="crosshair"></span>
+          <span class="plot-coord mono">BLOCK 22 / PARCEL B</span>
+          <span class="plot-dims display">22</span>
+        </div>
+        <div class="listing-name display">The Damen Loft</div>
+        <div class="listing-addr">Wicker Park · 2 bed, 2 bath</div>
+        <div class="listing-stats">
+          <span class="listing-price">$449,000</span>
+          <span>1,320 sqft</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="sold">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow mono">TRACK RECORD</div>
+        <div class="section-title">Closed Lots</div>
+      </div>
+      <p class="section-note">Five recent closes, scrolled — not staged. Every one of these went from offer to keys on schedule.</p>
+    </div>
+
+    <div class="sold-scroll">
+      <div class="sold-track">
+        <div class="sold-item" style="background-image:url('https://images.unsplash.com/photo-1614595737476-42487331b8a1?auto=format&amp;fit=crop&amp;w=600&amp;q=80');">
+          <span class="sold-stamp">SOLD</span>
+          <div class="sold-info">
+            <div class="addr display">214 W Erie</div>
+            <div class="price">$728,000 · River North</div>
+          </div>
+        </div>
+        <div class="sold-item" style="background-image:url('https://images.unsplash.com/photo-1479839672679-a46483c0e7c8?auto=format&amp;fit=crop&amp;w=600&amp;q=80');">
+          <span class="sold-stamp">SOLD</span>
+          <div class="sold-info">
+            <div class="addr display">1180 N LaSalle</div>
+            <div class="price">$1,050,000 · Gold Coast</div>
+          </div>
+        </div>
+        <div class="sold-item" style="background-image:url('https://images.unsplash.com/photo-1619218070141-bcfeb8b93074?auto=format&amp;fit=crop&amp;w=600&amp;q=80');">
+          <span class="sold-stamp">SOLD</span>
+          <div class="sold-info">
+            <div class="addr display">745 W Fulton</div>
+            <div class="price">$612,500 · Fulton Market</div>
+          </div>
+        </div>
+        <div class="sold-item" style="background-image:url('https://images.unsplash.com/photo-1583338850703-bc602b103674?auto=format&amp;fit=crop&amp;w=600&amp;q=80');">
+          <span class="sold-stamp">SOLD</span>
+          <div class="sold-info">
+            <div class="addr display">88 W Schiller</div>
+            <div class="price">$839,000 · Old Town</div>
+          </div>
+        </div>
+        <div class="sold-item" style="background-image:url('https://images.unsplash.com/photo-1625201212921-1c5e5557d451?auto=format&amp;fit=crop&amp;w=600&amp;q=80');">
+          <span class="sold-stamp">SOLD</span>
+          <div class="sold-info">
+            <div class="addr display">320 N Wells</div>
+            <div class="price">$495,000 · River North</div>
+          </div>
+        </div>
+        <!-- duplicate set, hidden from assistive tech, so the marquee can loop seamlessly -->
+        <div class="sold-item" aria-hidden="true" style="background-image:url('https://images.unsplash.com/photo-1614595737476-42487331b8a1?auto=format&amp;fit=crop&amp;w=600&amp;q=80');">
+          <span class="sold-stamp">SOLD</span>
+          <div class="sold-info">
+            <div class="addr display">214 W Erie</div>
+            <div class="price">$728,000 · River North</div>
+          </div>
+        </div>
+        <div class="sold-item" aria-hidden="true" style="background-image:url('https://images.unsplash.com/photo-1479839672679-a46483c0e7c8?auto=format&amp;fit=crop&amp;w=600&amp;q=80');">
+          <span class="sold-stamp">SOLD</span>
+          <div class="sold-info">
+            <div class="addr display">1180 N LaSalle</div>
+            <div class="price">$1,050,000 · Gold Coast</div>
+          </div>
+        </div>
+        <div class="sold-item" aria-hidden="true" style="background-image:url('https://images.unsplash.com/photo-1619218070141-bcfeb8b93074?auto=format&amp;fit=crop&amp;w=600&amp;q=80');">
+          <span class="sold-stamp">SOLD</span>
+          <div class="sold-info">
+            <div class="addr display">745 W Fulton</div>
+            <div class="price">$612,500 · Fulton Market</div>
+          </div>
+        </div>
+        <div class="sold-item" aria-hidden="true" style="background-image:url('https://images.unsplash.com/photo-1583338850703-bc602b103674?auto=format&amp;fit=crop&amp;w=600&amp;q=80');">
+          <span class="sold-stamp">SOLD</span>
+          <div class="sold-info">
+            <div class="addr display">88 W Schiller</div>
+            <div class="price">$839,000 · Old Town</div>
+          </div>
+        </div>
+        <div class="sold-item" aria-hidden="true" style="background-image:url('https://images.unsplash.com/photo-1625201212921-1c5e5557d451?auto=format&amp;fit=crop&amp;w=600&amp;q=80');">
+          <span class="sold-stamp">SOLD</span>
+          <div class="sold-info">
+            <div class="addr display">320 N Wells</div>
+            <div class="price">$495,000 · River North</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow mono">HOW IT RUNS</div>
+        <div class="section-title">From Walkthrough<br>to Keys</div>
+      </div>
+      <p class="section-note">Three stages, in the order they actually happen — nothing skipped, nothing rushed.</p>
+    </div>
+    <div class="process-list">
+      <div class="process-item">
+        <div class="step mono">01</div>
+        <div>
+          <h3>Walk the property</h3>
+          <p>We tour with you, not ahead of you — pointing out what a listing photo won't show, from foundation age to real street noise.</p>
+        </div>
+      </div>
+      <div class="process-item">
+        <div class="step mono">02</div>
+        <div>
+          <h3>Set the number</h3>
+          <p>We build your offer from live comps in the block, not the listing agent's asking price, so you know exactly what you're paying for.</p>
+        </div>
+      </div>
+      <div class="process-item">
+        <div class="step mono">03</div>
+        <div>
+          <h3>Close on schedule</h3>
+          <p>Paperwork, inspection, and closing tracked on one shared timeline — you always know what's next and who owns it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section" id="contact">
+    <div class="eyebrow mono">READY WHEN YOU ARE</div>
+    <h2 class="cta-title">Let's find your <span class="accent">lot line.</span></h2>
+    <div class="cta-row">
+      <a href="#" class="btn-light">Book a free walkthrough</a>
+      <span class="mono" style="font-size:13px; opacity:0.7;">or call (312) 555-0148</span>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Lotline Realty — Chicago, IL</span>
+    <span class="mono">DEMO CONCEPT · DESIGNED FOR YOU</span>
+  </footer>
+
+</div>
+
+</body>
+</html>
